@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I2V Video Generator</title>
+</head>
+<body>
+    <h1>I2V Video Generator</h1>
+    <form id="uploadForm">
+        <input type="file" id="imageUpload" accept="image/*" required>
+        <textarea id="promptInput" placeholder="Enter your prompt here" required></textarea>
+        <button type="submit">Generate Video</button>
+    </form>
+    <video id="videoPlayer" controls style="max-width:80%;display:block;margin-top:1rem;"></video>
+    <a id="downloadLink" download>Download Video</a>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const imageFile = document.getElementById('imageUpload').files[0];
+            const prompt = document.getElementById('promptInput').value;
+
+            const formData = new FormData();
+            formData.append('image', imageFile);
+            formData.append('prompt', prompt);
+
+            const response = await fetch('/generate', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            const videoPath = data.videoPath;
+
+            document.getElementById('videoPlayer').src = videoPath;
+            document.getElementById('downloadLink').href = videoPath;
+        });
+    </script>
+</body>
+</html>
